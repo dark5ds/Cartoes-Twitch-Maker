@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamPanel Pro - Background Studio</title>
+    <style>
+        :root {
+            --bg-dark: #0f0f0f;
+            --accent: #9147ff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            height: 50px;
+            background-color: #181818;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid #333;
+            justify-content: space-between;
+        }
+
+        .logo { font-weight: bold; color: var(--accent); letter-spacing: 1px; }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            font-size: 0.85rem;
+            color: #888;
+            transition: 0.3s;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            color: var(--accent);
+        }
+
+        /* LAYOUT */
+        .app-container {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 340px;
+            background-color: #181818;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-right: 1px solid #333;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 0.75rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin: 15px 0 5px 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+
+        .control-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.7rem; color: #888; font-weight: bold; text-transform: uppercase; }
+        
+        input, select, textarea, button {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #333;
+            background: #252525;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        textarea {
+            height: 150px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            resize: vertical;
+        }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        button {
+            background-color: var(--accent);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        button:hover { background-color: #a970ff; }
+        button.secondary { background-color: #333; color: #ccc; }
+        button.record-btn { background-color: #e74c3c; color: white; }
+        button.recording { animation: pulse 1s infinite; background-color: #c0392b; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* AREA DE PREVIEW (Widescreen) */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            align--items: center;
+            justify-content: center;
+            background-image: radial-gradient(#333 1px, transparent 1px);
+            background-size: 20px 20px;
+            padding: 40px;
+        }
+
+        /* O CANVAS DO FUNDO (Proporção 16:9) */
+        #canvas-preview {
+            width: 640px;  /* Representação de 16:9 */
+            height: 360px;
+            position: relative;
+            overflow: hidden;
+            background-color: #1a1a1a;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">STREAM<span style="color:white">PANEL</span> STUDIO</div>
+        <nav>
+            <ul id="menu-nav">
+                <li><a href="index.html" style="color: #888;">Twitch Painel</a></li>
+                <li><a href="fundo.html" class="active" style="color: var(--accent); font-weight: bold;">Fundos Animados</a></li>
+            </ul>
+        </nav>
+        <div class="user-profile">Background Engine</div>
+    </header>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <h2>Estilo do Fundo</h2>
+            <div class="control-group">
+                <label>Modo de Fundo</label>
+                <select id="bg-mode">
+                    <option value="solid">Cor Sólida</option>
+                    <option value="image">Imagem Estática</option>
+                    <option value="css">CSS Customizado (Animações)</option>
+                </select>
+            </div>
+
+            <div class="control-group" id="group-solid">
+                <label>Cor Base</label>
+                <input type="color" id="bg-color-input" value="#1a1a1a">
+            </div>
+
+            <div class="control-group" id="group-image" style="display:none;">
+                <label>Upload de Imagem</label>
+                <input type="file" id="bg-file-input" accept="image/*">
+            </div>
+
+            <div class="control-group" id="group-css" style="display:none;">
+                <label>Código CSS (Use @keyframes)</label>
+                <textarea id="bg-css-input" placeholder="background: linear-gradient(45deg, red, blue);"></textarea>
+            </div>
+
+            <h2>Exportação</h2>
+            <button id="download-png-btn" class="secondary">BAIXAR PNG (FOTO)</button>
+            <button id="record-btn" class="record-btn">GRAVAR WEBM (VÍDEO)</button>
+            <p style="font-size: 10px; color: #666; margin-top: 10px;">O vídeo será gravado por 5 segundos para garantir a fluidez da animação.</p>
+        </aside>
+
+        <main class="main-content">
+            <div id="canvas-preview">
+                <!-- O fundo animado será injetado aqui -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Bibliotecas de Gravação e Renderização -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        // --- ELEMENTOS ---
+        const bgMode = document.getElementById('bg-mode');
+        const bgColorInput = document.getElementById('bg-color-input');
+        const bgFileInput = document.getElementById('bg-file-input');
+        const bgCssInput = document.getElementById('bg-css-input');
+        const canvasPreview = document.getElementById('canvas-preview');
+        
+        const groupSolid = document.getElementById('group-solid');
+        const groupImage = document.getElementById('group-image');
+        const groupCss = document.getElementById('group-css');
+
+        const downloadPngBtn = document.getElementById('download-png-btn');
+        const recordBtn = document.getElementById('record-btn');
+
+        // --- LÓGICA DE INTERFACE ---
+        bgMode.addEventListener('change', () => {
+            const mode = bgMode.value;
+            
+            // Reset de estilos
+            canvasPreview.style.backgroundImage = '';
+            canvasPreview.style.animation = '';
+            canvasPreview.style.cssText = canvasPreview.style.cssText; // Limpa inline styles mas mantém o básico
+
+            // Mostrar/Esconder grupos
+            groupSolid.style.display = mode === 'solid' ? 'flex' : 'none';
+            groupImage.style.display = mode === 'image' ? 'flex' : 'none';
+            groupCss.style.display = mode === 'css' ? 'flex' : 'none';
+
+            if (mode === 'solid') canvasPreview.style.backgroundColor = bgColorInput.value;
+        });
+
+        // Cor Sólida
+        bgColorInput.addEventListener('input', () => {
+            if(bgMode.value === 'solid') canvasPreview.style.backgroundColor = bgColorInput.value;
+        });
+
+        // Imagem
+        bgFileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    canvasPreview.style.backgroundImage = `url(${e.target.result})`;
+                    canvasPreview.style.backgroundColor = 'transparent';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // CSS Customizado (O Coração do Fundo)
+        bgCssInput.addEventListener('input', () => {
+            if(bgMode.value === 'css') {
+                // Aplicamos o código digitado diretamente no estilo do elemento
+                canvasPreview.style.cssText = bgCssInput.value;
+            }
+        });
+
+        // --- EXPORTAÇÃO ---
+
+        // 1. PNG (Foto do frame atual)
+        downloadPngBtn.addEventListener('click', () => {
+            html2canvas(canvasPreview, { backgroundColor: null, scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'fundo-estatico.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        });
+
+        // 2. WEBM (Gravação de Vídeo)
+        let mediaRecorder;
+        let recordedChunks = [];
+
+        recordBtn.addEventListener('click', async () => {
+            if (recordBtn.classList.contains('recording')) {
+                mediaRecorder.stop();
+                recordBtn.classList.remove('recording');
+                recordBtn.innerText = "GRAVAR WEBM (VÍDEO)";
+                return;
+            }
+
+            recordedChunks = [];
+            // Criamos um canvas de alta resolução para o vídeo
+            const videoCanvas = document.createElement('canvas');
+            const ctx = videoCanvas.getContext('2d');
+            videoCanvas.width = canvasPreview.offsetWidth * 2;
+            videoCanvas.height = canvasPreview.offsetHeight * 2;
+
+            const stream = videoCanvas.captureStream(30); // 30 FPS
+            mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+
+            mediaRecorder.ondataavailable = (e) => recordedChunks.push(e.data);
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'fundo-animado.webm';
+                link.click();
+            };
+
+            mediaRecorder.start();
+            recordBtn.classList.add('recording');
+            recordBtn.innerText = "GRAVANDO (5s)...";
+
+            // Função de captura de frames
+            async function captureFrame() {
+                if (mediaRecorder.state === "inactive") return;
+                
+                // Captura o preview atual com html2canvas
+                const frameCanvas = await html2canvas(canvasPreview, { scale: 2, backgroundColor: null });
+                ctx.clearRect(0, 0, videoCanvas.width, videoCanvas.height);
+                ctx.drawImage(frameCanvas, 0, 0, videoCanvas.width, videoCanvas.height);
+                
+                requestAnimationFrame(captureFrame);
+            }
+            captureFrame();
+
+            // Parar automaticamente após 5 segundos para o usuário não ter que clicar
+            setTimeout(() => {
+                if (mediaRecorder.state === "recording") recordBtn.click();
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

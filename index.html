@@ -3,18 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamPanel Pro - Dashboard</title>
+    <title>StreamPanel Pro - Studio</title>
+    <!-- FontAwesome para os ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Bibliotecas de Renderização -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
     <style>
         :root {
             --bg-dark: #0f0f0f;
-            --sidebar-width: 320px;
+            --sidebar-width: 340px;
             --accent: #9147ff;
-            --header-height: 50px;
         }
 
-        /* RESET E ESTRUTURA */
         * { box-sizing: border-box; }
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-dark);
@@ -26,9 +29,9 @@
             overflow: hidden;
         }
 
-        /* MENU SUPERIOR */
+        /* HEADER */
         header {
-            height: var(--header-height);
+            height: 50px;
             background-color: #181818;
             display: flex;
             align-items: center;
@@ -38,7 +41,7 @@
         }
 
         .logo { font-weight: bold; color: var(--accent); letter-spacing: 1px; }
-        
+
         nav ul {
             display: flex;
             list-style: none;
@@ -47,18 +50,18 @@
             padding: 0;
         }
 
-        nav ul li {
+        nav ul li a {
+            text-decoration: none;
             font-size: 0.85rem;
-            color: #aaa;
-            cursor: pointer;
-            transition: 0.2s;
+            color: #888;
+            transition: 0.3s;
         }
 
-        nav ul li:hover { color: white; }
+        nav ul li a:hover, nav ul li a.active {
+            color: var(--accent);
+        }
 
-        .user-profile { font-size: 0.8rem; color: #888; }
-
-        /* LAYOUT PRINCIPAL */
+        /* CONTAINER PRINCIPAL */
         .app-container {
             display: flex;
             flex-grow: 1;
@@ -69,131 +72,207 @@
         .sidebar {
             width: var(--sidebar-width);
             background-color: #181818;
-            padding: 20px;
+            padding: 15px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 10px;
             border-right: 1px solid #333;
             overflow-y: auto;
         }
 
-        .sidebar h2 { font-size: 0.9rem; color: var(--accent); text-transform: uppercase; margin: 10px 0; }
-        .control-group { display: flex; flex-direction: column; gap: 5px; border-bottom: 1px solid #2a2a2a; padding-bottom: 15px; }
-        label { font-size: 0.75rem; color: #888; font-weight: bold; }
-        input, select, button {
-            padding: 10px;
-            border-radius: 6px;
+        .sidebar h2 {
+            font-size: 0.75rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin: 15px 0 5px 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+
+        .control-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.7rem; color: #888; font-weight: bold; text-transform: uppercase; }
+        
+        input, select, textarea, button {
+            padding: 8px;
+            border-radius: 4px;
             border: 1px solid #333;
             background: #252525;
             color: white;
             font-size: 0.85rem;
         }
 
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
         button {
             background-color: var(--accent);
             border: none;
             cursor: pointer;
             font-weight: bold;
-            transition: 0.3s;
+            transition: 0.2s;
+            margin-top: 5px;
         }
 
         button:hover { background-color: #a970ff; }
+        button.secondary { background-color: #333; color: #ccc; }
+        button.record-btn { background-color: #e74c3c; color: white; }
+        button.recording { animation: pulse 1s infinite; background-color: #c0392b; }
 
-        /* ÁREA DE PREVIEW */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* AREA DE PREVIEW */
         .main-content {
             flex-grow: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            background-image: 
-                radial-gradient(#333 1px, transparent 1px);
-            background-size: 30px 30px;
+            background-image: radial-gradient(#333 1px, transparent 1px);
+            background-size: 20px 20px;
         }
 
-        /* O PAINÉL (O Objeto de Design) */
+        /* O OBJETO DO PAINEL */
         #panel-to-export {
             width: 500px; 
             height: 120px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             position: relative;
             overflow: hidden;
             background-size: cover;
             background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #1a1a1a;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
+        /* CAMADA DE ÍCONES */
+        #icon-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .icon-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* CAMADA DE TEXTO */
         #text-preview {
             z-index: 2;
             margin: 0;
             pointer-events: none;
             text-align: center;
+            line-height: 1;
         }
 
-        /* ANIMAÇÃO DE FUNDO (A "Mágica") */
+        /* ANIMAÇÃO DE FUNDO PRESET */
         .bg-animated-gradient {
             background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5cc);
             background-size: 400% 400%;
             animation: gradientBG 15s ease infinite;
         }
-
         @keyframes gradientBG {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
         }
-
     </style>
+
 </head>
+
 <body>
 
     <header>
-        <div class="logo">STREAMPANEL <span style="color:white">PRO</span></div>
+        <div class="logo">STREAM<span style="color:white">PANEL</span> STUDIO</div>
         <nav>
-            <ul>
-                <li>Editor</li>
-                <li>Biblioteca</li>
-                <li>Presets</li>
-                <li>Configurações</li>
+            <ul id="menu-nav">
+                <li><a href="index.html" class="active">Twitch Painel</a></li>
+                <li><a href="fundo.html" style="color: #888;">Fundos Animados</a></li>
             </ul>
         </nav>
-        <div class="user-profile">Modo: Designer</div>
+        <div class="user-profile">Editor Mode</div>
     </header>
 
     <div class="app-container">
         <aside class="sidebar">
-            <h2>Texto</h2>
+            <!-- SEÇÃO TEXTO -->
+            <h2>Texto Principal</h2>
             <div class="control-group">
                 <label>Conteúdo</label>
                 <input type="text" id="input-text" value="SOBRE">
             </div>
-            <div class="control-group">
-                <label>Cor do Texto</label>
-                <input type="color" id="input-color" value="#ffffff">
-            </div>
-            <div class="control-group">
-                <label>Tamanho</label>
-                <input type="range" id="input-size" min="20" max="100" value="50">
+            <div class="row">
+                <div class="control-group"><label>Cor</label><input type="color" id="input-color" value="#ffffff"></div>
+                <div class="control-group"><label>Tamanho</label><input type="number" id="input-size" value="50"></div>
             </div>
 
+            <!-- SEÇÃO BACKGROUND -->
             <h2>Background</h2>
             <div class="control-group">
-                <label>Tipo de Fundo</label>
+                <label>Tipo</label>
                 <select id="select-bg-type">
                     <option value="color">Cor Sólida</option>
-                    <option value="image">Imagem (Upload)</option>
-                    <option value="animated">Animado (Gradiente)</option>
+                    <option value="image">Imagem</option>
+                    <option value="animated">Animado (Preset)</option>
+                    <option value="custom">Custom CSS</option>
                 </select>
             </div>
-            <div class="control-group" id="group-color">
-                <label>Cor do Fundo</label>
-                <input type="color" id="input-bg-color" value="#1a1a1a">
-            </div>
-            <div class="control-group" id="group-image" style="display:none;">
-                <label>Upload Imagem</label>
-                <input type="file" id="input-bg-file" accept="image/*">
-            </div>
+            <div class="control-group" id="group-color"><label>Cor de Fundo</label><input type="color" id="input-bg-color" value="#1a1a1a"></div>
+            <div class="control-group" id="group-image" style="display:none;"><label>Upload</label><input type="file" id="input-bg-file" accept="image/*"></div>
+            <div class="control-group" id="group-custom-css" style="display:none;"><label>Código CSS</label><textarea id="input-custom-css" placeholder="background: red;"></textarea></div>
 
+            <!-- SEÇÃO ÍCONES -->
+            <h2>Ícones Sociais</h2>
+            <div class="control-group">
+                <label>Adicionar Ícone</label>
+                <div class="row">
+                    <select id="select-icon-name">
+                        <option value="fa-brands fa-discord">Discord</option>
+                        <option value="fa-brands fa-instagram">Instagram</option>
+                        <option value="fa-brands fa-twitter">Twitter</option>
+                        <option value="fa-brands fa-youtube">YouTube</option>
+                        <option value="fa-brands fa-twitch">Twitch</option>
+                        <option value="fa-brands fa-facebook">Facebook</option>
+                    </select>
+                    <button onclick="addIcon()">Add</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="control-group"><label>Tamanho</label><input type="range" id="input-icon-size" min="10" max="100" value="30"></div>
+                <div class="control-group"><label>Espaçamento</label><input type="range" id="input-icon-spacing" min="0" max="100" value="15"></div>
+            </div>
+            <div class="row">
+                <div class="control-group">
+                    <label>H-Align</label>
+                    <select id="select-icon-h">
+                        <option value="flex-start">Esquerda</option>
+                        <option value="center" selected>Centro</option>
+                        <option value="flex-end">Direita</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>V-Align</label>
+                    <select id="select-icon-v">
+                        <option value="flex-start">Topo</option>
+                        <option value="center" selected>Centro</option>
+                        <option value="flex-end">Base</option>
+                    </select>
+                </div>
+            </div>
+            <div class="control-group"><label>Cor Ícones</label><input type="color" id="input-icon-color" value="#9147ff"></div>
+
+            <!-- SEÇÃO FONTES -->
             <h2>Fontes</h2>
             <div class="control-group">
                 <label>Pasta de Fontes</label>
@@ -201,77 +280,66 @@
             </div>
             <div class="control-group">
                 <label>Fonte Atual</label>
-                <select id="select-font">
-                    <option value="sans-serif">Padrão</option>
-                    <option value="serif">Serif</option>
-                    <option value="monospace">Monospace</option>
-                </select>
+                <select id="select-font"></select>
             </div>
 
-            <button id="download-btn">BAIXAR PNG (ESTÁTICO)</button>
+            <button id="download-png-btn">BAIXAR PNG (FOTO)</button>
+            <button id="record-btn" class="record-btn">GRAVAR WEBM (VÍDEO)</button>
         </aside>
 
         <main class="main-content">
             <div id="panel-to-export">
+                <div id="icon-layer"></div>
                 <h1 id="text-preview">SOBRE</h1>
             </div>
         </main>
     </div>
 
     <script>
-        // Seletores
+        // --- ELEMENTOS ---
         const inputText = document.getElementById('input-text');
         const inputColor = document.getElementById('input-color');
         const inputSize = document.getElementById('input-size');
         const selectBgType = document.getElementById('select-bg-type');
         const inputBgColor = document.getElementById('input-bg-color');
         const inputBgFile = document.getElementById('input-bg-file');
+        const inputCustomCss = document.getElementById('input-custom-css');
         const selectFont = document.getElementById('select-font');
         const inputFonts = document.getElementById('input-fonts');
-        
+        const inputIconColor = document.getElementById('input-icon-color');
+        const inputIconSize = document.getElementById('input-icon-size');
+        const inputIconSpacing = document.getElementById('input-icon-spacing');
+        const selectIconH = document.getElementById('select-icon-h');
+        const selectIconV = document.getElementById('select-icon-v');
         const panel = document.getElementById('panel-to-export');
         const textPreview = document.getElementById('text-preview');
-        const downloadBtn = document.getElementById('download-btn');
+        const iconLayer = document.getElementById('icon-layer');
+        const downloadPngBtn = document.getElementById('download-png-btn');
+        const recordBtn = document.getElementById('record-btn');
 
-        // Grupos de controles para esconder/mostrar
-        const groupColor = document.getElementById('group-color');
-        const groupImage = document.getElementById('group-image');
-
-        // 1. Lógica de Atualização de Texto
+        // --- LÓGICA DE TEXTO ---
         function updateText() {
             textPreview.innerText = inputText.value;
             textPreview.style.fontSize = inputSize.value + 'px';
             textPreview.style.color = inputColor.value;
             textPreview.style.fontFamily = selectFont.value;
         }
+        [inputText, inputColor, inputSize, selectFont].forEach(el => el.addEventListener('input', updateText));
 
-        inputText.addEventListener('input', updateText);
-        inputColor.addEventListener('input', updateText);
-        inputSize.addEventListener('input', updateText);
-        selectFont.addEventListener('change', updateText);
-
-        // 2. Lógica do Background (Sólido, Imagem ou Animado)
+        // --- LÓGICA DE BACKGROUND ---
         selectBgType.addEventListener('change', () => {
             const type = selectBgType.value;
             panel.classList.remove('bg-animated-gradient');
-            
-            // Esconder/Mostrar controles
-            groupColor.style.display = type === 'color' ? 'flex' : 'none';
-            groupImage.style.display = type === 'image' ? 'flex' : 'none';
-
-            if (type === 'animated') {
-                panel.classList.add('bg-animated-gradient');
-                panel.style.backgroundImage = '';
-            } else if (type === 'color') {
-                panel.style.backgroundImage = 'none';
-                panel.style.backgroundColor = inputBgColor.value;
-            }
+            panel.style.backgroundImage = '';
+            panel.style.backgroundColor = '';
+            document.getElementById('group-color').style.display = type === 'color' ? 'flex' : 'none';
+            document.getElementById('group-image').style.display = type === 'image' ? 'flex' : 'none';
+            document.getElementById('group-custom-css').style.display = type === 'custom' ? 'flex' : 'none';
+            if (type === 'color') panel.style.backgroundColor = inputBgColor.value;
+            if (type === 'animated') panel.classList.add('bg-animated-gradient');
         });
 
-        inputBgColor.addEventListener('input', () => {
-            if(selectBgType.value === 'color') panel.style.backgroundColor = inputBgColor.value;
-        });
-
+        inputBgColor.addEventListener('input', () => { if(selectBgType.value === 'color') panel.style.backgroundColor = inputBgColor.value; });
         inputBgFile.addEventListener('change', function() {
             const file = this.files[0];
             if (file) {
@@ -280,8 +348,30 @@
                 reader.readAsDataURL(file);
             }
         });
+        inputCustomCss.addEventListener('input', () => { if(selectBgType.value === 'custom') panel.style.cssText = inputCustomCss.value; });
 
-        // 3. Scanner de Fontes
+        // --- LÓGICA DE ÍCONES ---
+        function addIcon() {
+            const iconClass = document.getElementById('select-icon-name').value;
+            const iconEl = document.createElement('i');
+            iconEl.className = `icon-item ${iconClass}`;
+            iconEl.onclick = () => iconEl.remove();
+            iconLayer.appendChild(iconEl);
+            updateIconStyles();
+        }
+
+        function updateIconStyles() {
+            iconLayer.style.justifyContent = selectIconH.value;
+            iconLayer.style.alignItems = selectIconV.value;
+            iconLayer.style.gap = inputIconSpacing.value + 'px';
+            document.querySelectorAll('.icon-item').forEach(icon => {
+                icon.style.fontSize = inputIconSize.value + 'px';
+                icon.style.color = inputIconColor.value;
+            });
+        }
+        [inputIconSize, inputIconSpacing, selectIconH, selectIconV, inputIconColor].forEach(el => el.addEventListener('input', updateIconStyles));
+
+        // --- FONTES ---
         inputFonts.addEventListener('change', function() {
             Array.from(this.files).forEach((file, i) => {
                 if (file.name.endsWith('.ttf') || file.name.endsWith('.otf')) {
@@ -297,16 +387,59 @@
             });
         });
 
-        // 4. Download (Imagem Estática)
-        downloadBtn.addEventListener('click', () => {
-            // Para o download de um fundo animado, o html2canvas vai tirar um "print" 
-            // do frame atual da animação.
+        // --- EXPORTAR PNG ---
+        downloadPngBtn.addEventListener('click', () => {
             html2canvas(panel, { backgroundColor: null, scale: 3 }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = 'painel-twitch.png';
                 link.href = canvas.toDataURL();
                 link.click();
             });
+        });
+
+        // --- GRAVAR WEBM (CAPTURA DE FRAME A FRAME) ---
+        let mediaRecorder;
+        let recordedChunks = [];
+
+        recordBtn.addEventListener('click', async () => {
+            if (recordBtn.classList.contains('recording')) {
+                mediaRecorder.stop();
+                recordBtn.classList.remove('recording');
+                recordBtn.innerText = "GRAVAR WEBM (VÍDEO)";
+                return;
+            }
+
+            recordedChunks = [];
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = panel.offsetWidth * 2;
+            canvas.height = panel.offsetHeight * 2;
+
+            const stream = canvas.captureStream(30);
+            mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+
+            mediaRecorder.ondataavailable = (e) => recordedChunks.push(e.data);
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'painel-animado.webm';
+                link.click();
+            };
+
+            mediaRecorder.start();
+            recordBtn.classList.add('recording');
+            recordBtn.innerText = "PARAR GRAVAÇÃO...";
+
+            async function captureFrame() {
+                if (mediaRecorder.state === "inactive") return;
+                const canvasFrame = await html2canvas(panel, { scale: 2, backgroundColor: null });
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(canvasFrame, 0, 0, canvas.width, canvas.height);
+                requestAnimationFrame(captureFrame);
+            }
+            captureFrame();
         });
 
         updateText();
