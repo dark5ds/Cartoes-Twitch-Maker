@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamPanel Pro - Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0f0f0f;
+            --sidebar-width: 320px;
+            --accent: #9147ff;
+            --header-height: 50px;
+        }
+
+        /* RESET E ESTRUTURA */
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* MENU SUPERIOR */
+        header {
+            height: var(--header-height);
+            background-color: #181818;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid #333;
+            justify-content: space-between;
+        }
+
+        .logo { font-weight: bold; color: var(--accent); letter-spacing: 1px; }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav ul li {
+            font-size: 0.85rem;
+            color: #aaa;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        nav ul li:hover { color: white; }
+
+        .user-profile { font-size: 0.8rem; color: #888; }
+
+        /* LAYOUT PRINCIPAL */
+        .app-container {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #181818;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            border-right: 1px solid #333;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 { font-size: 0.9rem; color: var(--accent); text-transform: uppercase; margin: 10px 0; }
+        .control-group { display: flex; flex-direction: column; gap: 5px; border-bottom: 1px solid #2a2a2a; padding-bottom: 15px; }
+        label { font-size: 0.75rem; color: #888; font-weight: bold; }
+        input, select, button {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #333;
+            background: #252525;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        button {
+            background-color: var(--accent);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover { background-color: #a970ff; }
+
+        /* ÁREA DE PREVIEW */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(#333 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* O PAINÉL (O Objeto de Design) */
+        #panel-to-export {
+            width: 500px; 
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+
+        #text-preview {
+            z-index: 2;
+            margin: 0;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        /* ANIMAÇÃO DE FUNDO (A "Mágica") */
+        .bg-animated-gradient {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5cc);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">STREAMPANEL <span style="color:white">PRO</span></div>
+        <nav>
+            <ul>
+                <li>Editor</li>
+                <li>Biblioteca</li>
+                <li>Presets</li>
+                <li>Configurações</li>
+            </ul>
+        </nav>
+        <div class="user-profile">Modo: Designer</div>
+    </header>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <h2>Texto</h2>
+            <div class="control-group">
+                <label>Conteúdo</label>
+                <input type="text" id="input-text" value="SOBRE">
+            </div>
+            <div class="control-group">
+                <label>Cor do Texto</label>
+                <input type="color" id="input-color" value="#ffffff">
+            </div>
+            <div class="control-group">
+                <label>Tamanho</label>
+                <input type="range" id="input-size" min="20" max="100" value="50">
+            </div>
+
+            <h2>Background</h2>
+            <div class="control-group">
+                <label>Tipo de Fundo</label>
+                <select id="select-bg-type">
+                    <option value="color">Cor Sólida</option>
+                    <option value="image">Imagem (Upload)</option>
+                    <option value="animated">Animado (Gradiente)</option>
+                </select>
+            </div>
+            <div class="control-group" id="group-color">
+                <label>Cor do Fundo</label>
+                <input type="color" id="input-bg-color" value="#1a1a1a">
+            </div>
+            <div class="control-group" id="group-image" style="display:none;">
+                <label>Upload Imagem</label>
+                <input type="file" id="input-bg-file" accept="image/*">
+            </div>
+
+            <h2>Fontes</h2>
+            <div class="control-group">
+                <label>Pasta de Fontes</label>
+                <input type="file" id="input-fonts" webkitdirectory multiple>
+            </div>
+            <div class="control-group">
+                <label>Fonte Atual</label>
+                <select id="select-font">
+                    <option value="sans-serif">Padrão</option>
+                    <option value="serif">Serif</option>
+                    <option value="monospace">Monospace</option>
+                </select>
+            </div>
+
+            <button id="download-btn">BAIXAR PNG (ESTÁTICO)</button>
+        </aside>
+
+        <main class="main-content">
+            <div id="panel-to-export">
+                <h1 id="text-preview">SOBRE</h1>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Seletores
+        const inputText = document.getElementById('input-text');
+        const inputColor = document.getElementById('input-color');
+        const inputSize = document.getElementById('input-size');
+        const selectBgType = document.getElementById('select-bg-type');
+        const inputBgColor = document.getElementById('input-bg-color');
+        const inputBgFile = document.getElementById('input-bg-file');
+        const selectFont = document.getElementById('select-font');
+        const inputFonts = document.getElementById('input-fonts');
+        
+        const panel = document.getElementById('panel-to-export');
+        const textPreview = document.getElementById('text-preview');
+        const downloadBtn = document.getElementById('download-btn');
+
+        // Grupos de controles para esconder/mostrar
+        const groupColor = document.getElementById('group-color');
+        const groupImage = document.getElementById('group-image');
+
+        // 1. Lógica de Atualização de Texto
+        function updateText() {
+            textPreview.innerText = inputText.value;
+            textPreview.style.fontSize = inputSize.value + 'px';
+            textPreview.style.color = inputColor.value;
+            textPreview.style.fontFamily = selectFont.value;
+        }
+
+        inputText.addEventListener('input', updateText);
+        inputColor.addEventListener('input', updateText);
+        inputSize.addEventListener('input', updateText);
+        selectFont.addEventListener('change', updateText);
+
+        // 2. Lógica do Background (Sólido, Imagem ou Animado)
+        selectBgType.addEventListener('change', () => {
+            const type = selectBgType.value;
+            panel.classList.remove('bg-animated-gradient');
+            
+            // Esconder/Mostrar controles
+            groupColor.style.display = type === 'color' ? 'flex' : 'none';
+            groupImage.style.display = type === 'image' ? 'flex' : 'none';
+
+            if (type === 'animated') {
+                panel.classList.add('bg-animated-gradient');
+                panel.style.backgroundImage = '';
+            } else if (type === 'color') {
+                panel.style.backgroundImage = 'none';
+                panel.style.backgroundColor = inputBgColor.value;
+            }
+        });
+
+        inputBgColor.addEventListener('input', () => {
+            if(selectBgType.value === 'color') panel.style.backgroundColor = inputBgColor.value;
+        });
+
+        inputBgFile.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => panel.style.backgroundImage = `url(${e.target.result})`;
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 3. Scanner de Fontes
+        inputFonts.addEventListener('change', function() {
+            Array.from(this.files).forEach((file, i) => {
+                if (file.name.endsWith('.ttf') || file.name.endsWith('.otf')) {
+                    const fontName = `Font-${i}`;
+                    const fontURL = URL.createObjectURL(file);
+                    const newFont = new FontFace(fontName, `url(${fontURL})`);
+                    newFont.load().then(loadedFont => {
+                        document.fonts.add(loadedFont);
+                        const option = new Option(file.name, fontName);
+                        selectFont.add(option);
+                    });
+                }
+            });
+        });
+
+        // 4. Download (Imagem Estática)
+        downloadBtn.addEventListener('click', () => {
+            // Para o download de um fundo animado, o html2canvas vai tirar um "print" 
+            // do frame atual da animação.
+            html2canvas(panel, { backgroundColor: null, scale: 3 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'painel-twitch.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        });
+
+        updateText();
+    </script>
+</body>
+</html>
+
