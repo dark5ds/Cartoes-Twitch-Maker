@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamPanel Pro - Engine V3</title>
+    <title>StreamPanel Pro - Engine V3 (Enhanced)</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.min.js" crossorigin="anonymous"></script>
     
     <style>
         :root {
             --bg-dark: #0f0f0f;
-            --sidebar-width: 360px;
+            --sidebar-width: 380px;
             --accent: #9147ff;
             --bg-sidebar: #181818;
             --bg-input: #252525;
@@ -31,7 +31,6 @@
             overflow: hidden;
         }
 
-        /* HEADER */
         header {
             height: 50px;
             background-color: var(--bg-sidebar);
@@ -48,43 +47,41 @@
         nav ul li a { text-decoration: none; font-size: 0.85rem; color: #888; transition: 0.3s; }
         nav ul li a:hover, nav ul li a.active { color: var(--accent); }
 
-        /* LAYOUT */
         .app-container { display: flex; flex-grow: 1; overflow: hidden; }
 
-        /* SIDEBAR */
         .sidebar {
             width: var(--sidebar-width);
             background-color: var(--bg-sidebar);
-            padding: 15px;
+            padding: 10px;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 3px;
             border-right: 1px solid var(--border);
             overflow-y: auto;
         }
 
         .sidebar h2 {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--accent);
             text-transform: uppercase;
-            margin: 15px 0 5px 0;
+            margin: 12px 0 4px 0;
             border-bottom: 1px solid var(--border);
-            padding-bottom: 5px;
+            padding-bottom: 3px;
         }
 
-        .control-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-        label { font-size: 0.7rem; color: #888; font-weight: bold; text-transform: uppercase; }
+        .control-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+        label { font-size: 0.65rem; color: #888; font-weight: bold; text-transform: uppercase; }
         
         input, select, textarea, button {
-            padding: 8px;
+            padding: 6px;
             border-radius: 4px;
             border: 1px solid var(--border);
             background: var(--bg-input);
             color: white;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
 
-        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
         button {
             background-color: var(--accent);
@@ -99,7 +96,6 @@
         button.secondary { background-color: #333; color: #ccc; }
         button.record-btn { background-color: #e74c3c; color: white; }
 
-        /* ÁREA DE PREVIEW */
         .main-content {
             flex-grow: 1;
             display: flex;
@@ -111,7 +107,7 @@
         }
 
         #composition-canvas {
-            width: 450px; 
+            width: 500px; 
             height: 150px;
             position: relative;
             overflow: hidden;
@@ -126,17 +122,23 @@
             width: 100%;
             height: 100%;
             pointer-events: none;
-            background-size: cover;
-            background-position: center;
         }
-
-        #layer-bg { z-index: 1; background-size: cover; }
+        #layer-bg { z-index: 1; background-size: cover; background-position: center; }
         #layer-frame { z-index: 2; background-size: contain; background-repeat: no-repeat; background-position: center; }
-        #layer-text-1 { z-index: 3; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
-        #layer-text-2 { z-index: 4; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
-        #layer-icons { z-index: 5; width: 100%; height: 100%; }
+        #layer-text-1 { z-index: 3; display: flex; align-items: center; justify-content: center; }
+        #layer-text-2 { z-index: 4; display: flex; align-items: center; justify-content: center; }
+        #layer-icons { z-index: 5; display: flex; width: 100%; height: 100%; pointer-events: none; }
 
         .icon-item { pointer-events: auto; }
+
+        .text-content-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
     </style>
 </head>
 
@@ -150,28 +152,26 @@
                 <li><a href="#" class="active" style="color: var(--accent); font-weight: bold;">Pro Designer</a></li>
             </ul>
         </nav>
-        <div class="user-profile">V3 Engine</div>
+        <div class="user-profile">V3 Enhanced</div>
     </header>
 
     <div class="app-container">
         <aside class="sidebar">
-            
             <!-- 1. CANVAS -->
             <h2>1. Canvas (Proporção)</h2>
             <div class="control-group">
                 <label>Formato</label>
                 <select id="ctrl-canvas-ratio">
-                    <option value="450x150">Twitch (Retangular)</option>
-                    <option value="450x450">Quadrado (1:1)</option>
+                    <option value="500x150">Twitch (Retangular)</option>
+                    <option value="500x500">Quadrado (1:1)</option>
                     <option value="450x300">Grande (3:2)</option>
-                    <option value="300x500">Vertical</option>
+                    <option value="300x500">Vertical (Mobile)</option>
                 </select>
             </div>
 
-            <!-- 2. FUNDO (O Coração do teu pedido) -->
             <h2>2. Estilo de Fundo</h2>
             <div class="control-group">
-                <label>Tipo de Preenchimento</label>
+                <label>Tipo</label>
                 <select id="ctrl-bg-type">
                     <option value="color">Cor Sólida</option>
                     <option value="gradient">Gradiente (2 Cores)</option>
@@ -180,21 +180,17 @@
                 </select>
             </div>
 
-            <!-- SUB-CONTROLES: SÓ APARECEM CONSOANTE O TIPO -->
-            <div class="control-group group-color" id="group-solid">
-                <label>Cor Única</label>
-                <input type="color" id="ctrl-bg-color" value="#1a1a1a">
+            <div class="control-group group-color" id="group-color" style="display:flex;">
+                <label>Cor Única</label><input type="color" id="ctrl-bg-color" value="#1a1a1a">
             </div>
-
             <div class="control-group group-gradient" id="group-gradient" style="display:none;">
                 <div class="row">
                     <input type="color" id="ctrl-grad-c1" value="#9147ff">
                     <input type="color" id="ctrl-grad-c2" value="#00ffff">
                 </div>
-                <label>Ângulo (<span id="val-angle">90</span>º)</label>
+                <label>Ângulo (<span id="val-angle">90</span>°)</label>
                 <input type="range" id="ctrl-grad-angle" min="0" max="360" value="90">
             </div>
-
             <div class="control-group group-preset" id="group-preset" style="display:none;">
                 <label>Temas Rápidos</label>
                 <select id="ctrl-preset">
@@ -204,18 +200,14 @@
                     <option value="ocean">Ocean (Profundo)</option>
                     <option value="forest">Forest (Natura)</option>
                     <option value="royal">Royal (Luxo)</option>
-                    <option value="dark">Dark Mode (Minimalista)</option>
+                    <option value="dark">Dark Mode</option>
                 </select>
             </div>
-
             <div class="control-group group-image" id="group-image" style="display:none;">
-                <label>Upload Imagem</label>
-                <input type="file" id="ctrl-bg-file" accept="image/*">
+                <label>Upload Imagem</label><input type="file" id="ctrl-bg-file" accept="image/*">
             </div>
-
             <div class="control-group group-custom" id="group-custom" style="display:none;">
-                <label>Custom CSS (Background)</label>
-                <textarea id="ctrl-bg-css" rows="3" placeholder="background: linear-gradient(red, blue);"></textarea>
+                <label>Código CSS</label><textarea id="ctrl-bg-css" rows="2"></textarea>
             </div>
 
             <!-- 3. FRAME -->
@@ -231,6 +223,7 @@
 
             <!-- 4. TEXTO -->
             <h2>4. Texto (Título & Desc)</h2>
+            <!-- TÍTULO -->
             <div class="control-group">
                 <label>Título (Principal)</label>
                 <input type="text" id="ctrl-t1-content" value="TÍTULO">
@@ -239,11 +232,24 @@
                     <input type="number" id="ctrl-t1-size" value="30">
                 </div>
                 <div class="row">
-                    <input type="range" id="ctrl-t1-x" min="-100" max="100" value="0">
-                    <input type="range" id="ctrl-t1-y" min="-100" max="100" value="0">
+                    <div class="control-group"><label>Alinhar</label>
+                        <select id="ctrl-t1-align">
+                            <option value="center" selected>Centro</option>
+                            <option value="left">Esq</option>
+                            <option value="right">Dir</option>
+                        </select>
+                    </div>
+                    <div class="control-group"><label>Desloc. Y (px)</label>
+                        <input type="range" id="ctrl-t1-y" min="-250" max="250" value="0">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="control-group"><label>Contorno</label><input type="range" id="ctrl-t1-outline" min="0" max="10" value="0"></div>
+                    <div class="control-group"><label>Brilho</label><input type="range" id="ctrl-t1-glow" min="0" max="30" value="0"></div>
                 </div>
             </div>
 
+            <!-- DESCRIÇÃO -->
             <div class="control-group">
                 <label>Descrição (Secundária)</label>
                 <input type="text" id="ctrl-t2-content" value="Texto de exemplo para a descrição">
@@ -252,8 +258,20 @@
                     <input type="number" id="ctrl-t2-size" value="14">
                 </div>
                 <div class="row">
-                    <input type="range" id="ctrl-t2-x" min="-100" max="100" value="0">
-                    <input type="range" id="ctrl-t2-y" min="-100" max="100" value="0">
+                    <div class="control-group"><label>Alinhar</label>
+                        <select id="ctrl-t2-align">
+                            <option value="center" selected>Centro</option>
+                            <option value="left">Esq</option>
+                            <option value="right">Dir</option>
+                        </select>
+                    </div>
+                    <div class="control-group"><label>Desloc. Y (px)</label>
+                        <input type="range" id="ctrl-t2-y" min="-250" max="250" value="0">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="control-group"><label>Contorno</label><input type="range" id="ctrl-t2-outline" min="0" max="10" value="0"></div>
+                    <div class="control-group"><label>Brilho</label><input type="range" id="ctrl-t2-glow" min="0" max="30" value="0"></div>
                 </div>
             </div>
 
@@ -268,14 +286,14 @@
                         <option value="fa-brands fa-youtube">YouTube</option>
                         <option value="fa-brands fa-twitch">Twitch</option>
                     </select>
-                    <button onclick="addIcon()">Adicionar</button>
+                    <button onclick="addIcon()">Add</button>
                 </div>
             </div>
             <div class="row">
                 <select id="select-icon-h">
-                    <option value="flex-start">Esquerda</option>
+                    <option value="flex-start">Esq</option>
                     <option value="center" selected>Centro</option>
-                    <option value="flex-end">Direita</option>
+                    <option value="flex-end">Dir</option>
                 </select>
                 <select id="select-icon-v">
                     <option value="flex-start">Topo</option>
@@ -300,33 +318,30 @@
             <div id="composition-canvas">
                 <div id="layer-bg" class="layer"></div>
                 <div id="layer-frame" class="layer"></div>
-                <div id="layer-text-1" class="layer"><h1 style="margin:0">TÍTULO</h1></div>
-                <div id="layer-text-2" class="layer"><h2 style="margin:0">Descrição</h2></div>
+                <div id="layer-text-1" class="layer"><div class="text-content-wrapper"><h1></h1></div></div>
+                <div id="layer-text-2" class="layer"><div class="text-content-wrapper"><h2></h2></div></div>
                 <div id="layer-icons" class="layer"></div>
             </div>
         </main>
     </div>
 
     <script>
-        // --- ELEMENTOS ---
         const canvas = document.getElementById('composition-canvas');
         const layerBg = document.getElementById('layer-bg');
         const layerFrame = document.getElementById('layer-frame');
         const layerText1 = document.getElementById('layer-text-1');
         const layerText2 = document.getElementById('layer-text-2');
         const layerIcons = document.getElementById('layer-icons');
-
-        // --- CONTROLES (Simplificado para o script) ---
         const get = id => document.getElementById(id);
 
-        // --- LÓGICA DO CANVAS (TAMANHO) ---
+        // --- CANVAS ---
         get('ctrl-canvas-ratio').addEventListener('change', function() {
             const [w, h] = this.value.split('x');
             canvas.style.width = w + 'px';
             canvas.style.height = h + 'px';
         });
 
-        // --- LÓGICA DO FUNDO (O Motor de Estilo) ---
+        // --- FUNDO ---
         const themes = {
             'cyberpunk': { c1: '#ff00ff', c2: '#00ffff', ang: 45 },
             'sunset': { c1: '#ff5f6d', c2: '#ffc371', ang: 180 },
@@ -338,32 +353,22 @@
 
         function updateBackground() {
             const mode = get('ctrl-bg-type').value;
-            
-            // Mostrar/Ocultar grupos
-            get('group-solid').style.display = mode === 'color' ? 'flex' : 'none';
+            get('group-color').style.display = mode === 'color' ? 'flex' : 'none';
             get('group-gradient').style.display = mode === 'gradient' ? 'flex' : 'none';
             get('group-preset').style.display = (mode === 'gradient' || mode === 'color') ? 'flex' : 'none';
             get('group-image').style.display = mode === 'image' ? 'flex' : 'none';
             get('group-custom').style.display = mode === 'custom' ? 'flex' : 'none';
 
-            // Aplicar Estilo
             if (mode === 'color') {
                 layerBg.style.backgroundImage = 'none';
                 layerBg.style.backgroundColor = get('ctrl-bg-color').value;
             } else if (mode === 'gradient') {
-                const c1 = get('ctrl-grad-c1').value;
-                const c2 = get('ctrl-grad-c2').value;
-                const ang = get('ctrl-grad-angle').value;
-                get('val-angle').innerText = ang;
-                layerBg.style.backgroundImage = `linear-gradient(${ang}deg, ${c1}, ${c2})`;
-            } else if (mode === 'image') {
-                // A imagem é carregada via reader no event listener
+                layerBg.style.backgroundImage = `linear-gradient(${get('ctrl-grad-angle').value}deg, ${get('ctrl-grad-c1').value}, ${get('ctrl-grad-c2').value})`;
             } else if (mode === 'custom') {
                 layerBg.style.cssText = get('ctrl-bg-css').value;
             }
         }
 
-        // Listeners de fundo
         get('ctrl-bg-type').addEventListener('change', updateBackground);
         get('ctrl-bg-color').addEventListener('input', updateBackground);
         get('ctrl-grad-c1').addEventListener('input', updateBackground);
@@ -391,7 +396,7 @@
             }
         });
 
-        // --- LÓGICA DO FRAME ---
+        // --- FRAME ---
         get('ctrl-frame-file').addEventListener('change', function() {
             const file = this.files[0];
             if (file) {
@@ -403,25 +408,54 @@
         get('ctrl-frame-scale').addEventListener('input', (e) => layerFrame.style.transform = `scale(${e.target.value})`);
         get('ctrl-frame-opacity').addEventListener('input', (e) => layerFrame.style.opacity = e.target.value);
 
-        // --- LÓGICA DOS TEXTOS ---
+        // --- TEXTO ---
         function syncText(prefix, layer, tag) {
-            const content = get(`ctrl-${prefix}-content`).value;
-            const color = get(`ctrl-${prefix}-color`).value;
-            const size = get(`ctrl-${prefix}-size`).value;
-            const x = get(`ctrl-${prefix}-x`).value;
-            const y = get(`ctrl-${prefix}-y`).value;
+            const getEl = id => get(id);
+            const contentEl = getEl(`ctrl-${prefix}-content`);
+            const colorEl = getEl(`ctrl-${prefix}-color`);
+            const sizeEl = getEl(`ctrl-${prefix}-size`);
+            const xEl = getEl(`ctrl-${prefix}-x`);
+            const yEl = getEl(`ctrl-${prefix}-y`);
+            const outlineEl = getEl(`ctrl-${prefix}-outline`);
+            const glowEl = getEl(`ctrl-${prefix}-glow`);
+            const alignEl = getEl(`ctrl-${prefix}-align`);
+
+            if (!contentEl || !layer) return;
+
+            const content = contentEl.value;
+            const color = colorEl ? colorEl.value : '#ffffff';
+            const size = sizeEl ? sizeEl.value : '20';
+            const x = xEl ? xEl.value : 0;
+            const y = yEl ? yEl.value : 0;
+            const outline = outlineEl ? outlineEl.value : 0;
+            const glow = glowEl ? glowEl.value : 0;
+            const align = alignEl ? alignEl.value : 'center';
+            
             const el = layer.querySelector(tag);
+            const wrapper = layer.querySelector('.text-content-wrapper');
+            if (!el || !wrapper) return;
 
             el.innerText = content;
             el.style.color = color;
             el.style.fontSize = size + 'px';
-            layer.style.transform = `translate(${x}%, ${y}%)`;
+            el.style.webkitTextStroke = `${outline}px ${color}`;
+            el.style.textShadow = `0 0 ${glow}px ${color}`;
+
+            // Nova Lógica de Posicionamento (Pixels de deslocamento)
+            // Usamos transform para mover o elemento do seu ponto de alinhamento central
+            el.style.transform = `translate(${x}px, ${y}px)`;
+
+            // Alinhamento de Texto (Horizontal/Vertical)
+            wrapper.style.justifyContent = align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
+            el.style.textAlign = 'center'; 
         }
 
         ['t1', 't2'].forEach(p => {
-            ['content', 'color', 'size', 'x', 'y'].forEach(prop => {
-                get(`ctrl-${p}-${prop}`).addEventListener('input', () => syncText(p, layerText1, 'h1'));
-                get(`ctrl-${p}-${prop}`).addEventListener('input', () => syncText(p, layerText2, 'h2'));
+            ['content', 'color', 'size', 'x', 'y', 'outline', 'glow', 'align'].forEach(prop => {
+                const input = get(`ctrl-${p}-${prop}`);
+                if (input) {
+                    input.addEventListener('input', () => syncText(p, p === 't1' ? layerText1 : layerText2, p === 't1' ? 'h1' : 'h2'));
+                }
             });
         });
 
@@ -471,8 +505,7 @@
                 width: canvas.offsetWidth * 2, height: canvas.offsetHeight * 2
             });
 
-            const duration = 2; 
-            const fps = 10;
+            const duration = 2; const fps = 10;
             const totalFrames = duration * fps;
             let framesCaptured = 0;
 
@@ -498,11 +531,11 @@
             });
         });
 
-        // Init
         updateBackground();
         syncText('t1', layerText1, 'h1');
         syncText('t2', layerText2, 'h2');
     </script>
 </body>
 </html>
+
 
