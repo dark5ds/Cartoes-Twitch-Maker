@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <!-- Bibliotecas de Renderização -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Biblioteca para Gerar GIF (Necessária para exportar GIF em vez de WebM) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.min.js"></script>
     
     <style>
         :root {
@@ -191,7 +193,7 @@
 
 </head>
 
-<body>
+<body >
 
     <header>
         <div class="logo">STREAM<span style="color:white">PANEL</span> STUDIO</div>
@@ -207,7 +209,7 @@
     <div class="app-container">
         <aside class="sidebar">
             <!-- SEÇÃO TEXTO -->
-            <h2>Texto Principal</h2>
+            <h2 >Texto Principal</h2>
             <div class="control-group">
                 <label>Conteúdo</label>
                 <input type="text" id="input-text" value="SOBRE">
@@ -218,7 +220,7 @@
             </div>
 
             <!-- SEÇÃO BACKGROUND -->
-            <h2>Background</h2>
+            <h2 >Background</h2>
             <div class="control-group">
                 <label>Tipo</label>
                 <select id="select-bg-type">
@@ -233,7 +235,7 @@
             <div class="control-group" id="group-custom-css" style="display:none;"><label>Código CSS</label><textarea id="input-custom-css" placeholder="background: red;"></textarea></div>
 
             <!-- SEÇÃO ÍCONES -->
-            <h2>Ícones Sociais</h2>
+            <h2 >Ícones Sociais</h2>
             <div class="control-group">
                 <label>Adicionar Ícone</label>
                 <div class="row">
@@ -273,7 +275,7 @@
             <div class="control-group"><label>Cor Ícones</label><input type="color" id="input-icon-color" value="#9147ff"></div>
 
             <!-- SEÇÃO FONTES -->
-            <h2>Fontes</h2>
+            <h2 >Fontes</h2>
             <div class="control-group">
                 <label>Pasta de Fontes</label>
                 <input type="file" id="input-fonts" webkitdirectory multiple>
@@ -284,7 +286,7 @@
             </div>
 
             <button id="download-png-btn">BAIXAR PNG (FOTO)</button>
-            <button id="record-btn" class="record-btn">GRAVAR WEBM (VÍDEO)</button>
+            <button id="record-btn" class="record-btn">GERAR GIF (ANIMAÇÃO)</button>
         </aside>
 
         <main class="main-content">
@@ -397,53 +399,68 @@
             });
         });
 
-        // --- GRAVAR WEBM (CAPTURA DE FRAME A FRAME) ---
-        let mediaRecorder;
-        let recordedChunks = [];
+        // --- GERAR GIF (CAPTURA DE FRAMES PARA O GIF) ---
+        let isRecording = false;
 
         recordBtn.addEventListener('click', async () => {
-            if (recordBtn.classList.contains('recording')) {
-                mediaRecorder.stop();
-                recordBtn.classList.remove('recording');
-                recordBtn.innerText = "GRAVAR WEBM (VÍDEO)";
-                return;
+            if (isRecording) return; // Evita múltiplos cliques durante o processo
+
+            isRecording = true;
+            recordBtn.classList.add('recording');
+            recordBtn.innerText = "PROCESSANDO GIF...";
+
+            const gif = new GIF({
+                workers: 2,
+                quality: 10, // Qualidade (1-10, menor é melhor qualidade)
+                transparent: 'rgba(0,0,0,0)',
+                width: panel.offsetWidth,
+                height: panel.offsetHeight
+            });
+
+            // Configurações da gravação
+            const durationSeconds = 3; // Duração do GIF (3 segundos para não ficar gigante)
+            const fps = 10; // Frames por segundo
+            const totalFrames = durationSeconds * fps;
+            const frameInterval = 1000 / fps;
+
+            let framesCaptured = 0;
+
+            // Função para capturar um frame
+            async function captureFrame() {
+                if (framesCaptured >= totalFrames) {
+                    gif.render(); // Começa a renderizar o arquivo final
+                    return;
+                }
+
+                // Captura o elemento atual como canvas
+                const canvasFrame = await html2canvas(panel, { backgroundColor: null, scale: 1 });
+                gif.addFrame(canvasFrame, { delay: frameInterval });
+                
+                framesCaptured++;
+                
+                // Chamada recursiva para o próximo frame
+                setTimeout(captureFrame, frameInterval);
             }
 
-            recordedChunks = [];
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = panel.offsetWidth * 2;
-            canvas.height = panel.offsetHeight * 2;
+            // Inicia o ciclo de captura
+            captureFrame();
 
-            const stream = canvas.captureStream(30);
-            mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
-
-            mediaRecorder.ondataavailable = (e) => recordedChunks.push(e.data);
-            mediaRecorder.onstop = () => {
-                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            // Evento quando o GIF termina de ser renderizado
+            gif.on('finished', function(blob) {
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = 'painel-animado.webm';
+                link.download = 'animacao-twitch.gif';
                 link.click();
-            };
 
-            mediaRecorder.start();
-            recordBtn.classList.add('recording');
-            recordBtn.innerText = "PARAR GRAVAÇÃO...";
-
-            async function captureFrame() {
-                if (mediaRecorder.state === "inactive") return;
-                const canvasFrame = await html2canvas(panel, { scale: 2, backgroundColor: null });
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(canvasFrame, 0, 0, canvas.width, canvas.height);
-                requestAnimationFrame(captureFrame);
-            }
-            captureFrame();
+                // Resetar botão
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+                recordBtn.innerText = "GERAR GIF (ANIMAÇÃO)";
+            });
         });
 
         updateText();
     </script>
 </body>
 </html>
-
